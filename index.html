@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virsitaulu – Nokian kirkko</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f7f1e1;cursor:none}
+body{display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif}
+#taulu{width:9rem;height:16rem;display:flex;flex-direction:column;text-align:center}
+#otsikko{height:2rem;margin:.4rem .4rem 0;display:flex;align-items:center;justify-content:center;font-size:.6rem;line-height:1.2;color:#d9b86c;overflow:hidden}
+#virret{flex:1;display:flex;flex-direction:column;justify-content:center;padding:.3rem .4rem .6rem}
+.rivi{display:flex;flex-direction:column;justify-content:center;border-top:.02rem solid #5c4d2c}
+.rivi:first-child{border-top:0}
+.luvut{display:flex;justify-content:center;align-items:baseline;white-space:nowrap;line-height:1.05;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum","tnum"}
+.nro{font-weight:bold}
+.sak{margin-left:.5rem}
+</style>
+</head>
+<body>
+<main id="taulu">
+  <div id="otsikko"></div>
+  <div id="virret"></div>
+</main>
+<script>
+var VALI = 5000; // tarkistusväli (ms)
+var versio = null, tiedot = null;
+
+function skaalaa() {
+  document.documentElement.style.fontSize = Math.min(innerWidth / 9, innerHeight / 16) + "px";
+}
+
+function el(luokka, teksti, koko) {
+  var e = document.createElement("div");
+  e.className = luokka;
+  if (teksti) e.textContent = teksti;
+  if (koko) e.style.fontSize = koko + "rem";
+  return e;
+}
+
+// Pienentää tekstiä, kunnes se mahtuu leveyteen ja korkeuteen
+function sovita(e) {
+  var k = parseFloat(e.style.fontSize) || 0.6;
+  while ((e.scrollWidth > e.clientWidth + 1 || (e.id === "otsikko" && e.scrollHeight > e.clientHeight + 1)) && k > 0.15) {
+    k -= 0.03;
+    e.style.fontSize = k + "rem";
+  }
+}
+
+function piirra() {
+  if (!tiedot) return;
+  var o = document.getElementById("otsikko");
+  var v = document.getElementById("virret");
+  o.style.fontSize = "0.6rem";
+  o.textContent = tiedot.otsikko || "";
+  v.textContent = "";
+  var rivit = tiedot.virret || [];
+  var h = Math.min(2.5, 12.4 / Math.max(rivit.length, 1)); // rivin korkeus
+  rivit.forEach(function (r) {
+    var rivi = el("rivi");
+    rivi.style.height = h + "rem";
+    var luvut = el("luvut", "", h * 0.7);
+    var nro = document.createElement("span");
+    nro.className = "nro";
+    nro.textContent = r.numero;
+    luvut.appendChild(nro);
+    if (r.sakeistot) {
+      var s = document.createElement("span");
+      s.className = "sak";
+      s.style.fontSize = "0.45em";
+      s.textContent = r.sakeistot;
+      luvut.appendChild(s);
+    }
+    rivi.appendChild(luvut);
+    v.appendChild(rivi);
+    sovita(luvut);
+  });
+  sovita(o);
+}
+
+// Ruutu piirretään uudelleen vain, kun versio on muuttunut
+function kayta(d) {
+  if (!d || d.versio === versio) return;
+  versio = d.versio;
+  tiedot = d;
+  piirra();
+  try { localStorage.setItem("virsitaulu", JSON.stringify(d)); } catch (e) {}
+}
+
+function hae() {
+  fetch("virret.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(kayta)
+    .catch(function () {}) // yhteyskatkossa näkymä pysyy ennallaan
+    .then(function () { setTimeout(hae, VALI); });
+}
+
+skaalaa();
+addEventListener("resize", function () { skaalaa(); piirra(); });
+try { kayta(JSON.parse(localStorage.getItem("virsitaulu"))); } catch (e) {}
+hae();
+</script>
+</body>
+</html>

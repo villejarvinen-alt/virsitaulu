@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Virsitaulun päivitys</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:34rem;margin:0 auto;padding:1rem}
+input,button{font:inherit;padding:.6rem;box-sizing:border-box;min-width:0}
+label{display:block;margin:.8rem 0}
+label input{display:block;width:100%}
+.rivi{display:grid;grid-template-columns:1fr 1.5fr;gap:.4rem;margin-bottom:.4rem}
+.napit{display:flex;gap:.6rem;margin-top:1rem}
+#tila{font-weight:bold;min-height:1.5em}
+</style>
+</head>
+<body>
+<h1>Virsitaulun päivitys</h1>
+<form id="lomake">
+  <label>Otsikko (esim. pyhäpäivä, voi jättää tyhjäksi)<input id="otsikko" maxlength="60"></label>
+  <p>Virren numero ja säkeistöt. Tyhjät rivit jäävät pois.</p>
+  <div id="rivit"></div>
+  <label>Salasana<input id="salasana" type="password" autocomplete="current-password" required></label>
+  <div class="napit">
+    <button>Päivitä taulu</button>
+    <button type="button" id="tyhjenna">Tyhjennä kentät</button>
+  </div>
+  <p id="tila" role="status"></p>
+</form>
+<script>
+var RIVEJA = 8;
+function $(id) { return document.getElementById(id); }
+for (var i = 0; i < RIVEJA; i++) {
+  var d = document.createElement("div");
+  d.className = "rivi";
+  [["numero", "Virsi", 5], ["sakeistot", "Säkeistöt", 20]].forEach(function (k) {
+    var inp = document.createElement("input");
+    inp.className = k[0];
+    inp.placeholder = k[1];
+    inp.maxLength = k[2];
+    inp.setAttribute("aria-label", k[1] + ", rivi " + (i + 1));
+    if (k[0] === "numero") inp.inputMode = "numeric";
+    d.appendChild(inp);
+  });
+  $("rivit").appendChild(d);
+}
+var rivit = document.querySelectorAll(".rivi");
+
+// Näytetään taulun nykyinen sisältö
+fetch("virret.json?t=" + Date.now(), { cache: "no-store" })
+  .then(function (r) { return r.json(); })
+  .then(function (t) {
+    $("otsikko").value = t.otsikko || "";
+    (t.virret || []).forEach(function (v, i) {
+      ["numero", "sakeistot"].forEach(function (k) { rivit[i].querySelector("." + k).value = v[k] || ""; });
+    });
+  })
+  .catch(function () { $("tila").textContent = "Nykyisiä virsiä ei voitu hakea."; });
+
+$("tyhjenna").onclick = function () {
+  $("otsikko").value = "";
+  document.querySelectorAll(".rivi input").forEach(function (e) { e.value = ""; });
+  $("tila").textContent = "Kentät tyhjennetty. Taulu muuttuu vasta, kun painat Päivitä taulu.";
+};
+
+$("lomake").onsubmit = function (e) {
+  e.preventDefault();
+  var virret = [], puuttuu = false;
+  rivit.forEach(function (r) {
+    var v = {};
+    ["numero", "sakeistot"].forEach(function (k) { v[k] = r.querySelector("." + k).value.trim(); });
+    if (v.numero) virret.push(v);
+    else if (v.sakeistot) puuttuu = true;
+  });
+  if (puuttuu) { $("tila").textContent = "Joltakin riviltä puuttuu virren numero."; return; }
+  $("tila").textContent = "Lähetetään…";
+  fetch("tallenna.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ salasana: $("salasana").value, otsikko: $("otsikko").value.trim(), virret: virret })
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (v) { $("tila").textContent = v.viesti; })
+    .catch(function () { $("tila").textContent = "Tallennus ei onnistunut. Tarkista yhteys ja että palvelimella toimii PHP."; });
+};
+</script>
+</body>
+</html>
