@@ -28,7 +28,7 @@ if (!hash_equals(SALASANA, (string)($d['salasana'] ?? ''))) {
 }
 
 $virret = [];
-foreach (array_slice($d['virret'], 0, 8) as $v) {
+foreach (array_slice($d['virret'], 0, 9) as $v) {
     $numero = siisti($v['numero'] ?? '', 12);
     if ($numero === '') continue;
     $virret[] = [
