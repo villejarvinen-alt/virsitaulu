@@ -1,6 +1,6 @@
 <?php
 // VAIHDA TÄMÄ ennen käyttöä
-const SALASANA = 'vaihda-tama';
+const SALASANA = 'nk';
 
 header('Content-Type: application/json; charset=utf-8');
 
