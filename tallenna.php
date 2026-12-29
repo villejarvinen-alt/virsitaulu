@@ -1,6 +1,6 @@
 <?php
 // VAIHDA TÄMÄ ennen käyttöä
-const SALASANA = 'nk';
+const SALASANA = 'vaihda-tama';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -29,7 +29,7 @@ if (!hash_equals(SALASANA, (string)($d['salasana'] ?? ''))) {
 
 $virret = [];
 foreach (array_slice($d['virret'], 0, 8) as $v) {
-    $numero = siisti($v['numero'] ?? '', 5);
+    $numero = siisti($v['numero'] ?? '', 12);
     if ($numero === '') continue;
     $virret[] = [
         'numero' => $numero,
@@ -39,8 +39,8 @@ foreach (array_slice($d['virret'], 0, 8) as $v) {
 
 $json = json_encode([
     'versio' => (string)round(microtime(true) * 1000),
-    'otsikko' => siisti($d['otsikko'] ?? '', 60),
     'virret' => $virret,
+    'teema' => ($d['teema'] ?? '') === 'vaalea' ? 'vaalea' : 'tumma',
 ], JSON_UNESCAPED_UNICODE);
 
 // Kirjoitus väliaikaistiedoston kautta, jottei näyttö lue keskeneräistä tiedostoa
@@ -48,4 +48,4 @@ $tmp = __DIR__ . '/virret.tmp';
 if ($json === false || file_put_contents($tmp, $json, LOCK_EX) === false || !rename($tmp, __DIR__ . '/virret.json')) {
     vastaa(500, 'Tallennus ei onnistunut. Tarkista kansion kirjoitusoikeudet.');
 }
-vastaa(200, 'Taulu päivitetty. Muutos näkyy näytöllä muutaman sekunnin kuluessa.');
+vastaa(200, 'Taulu päivitetty. Muutos näkyy näytöllä noin 15 sekunnin kuluessa.');

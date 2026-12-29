@@ -8,22 +8,23 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f7f1e1;cursor:none}
 body{display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif}
 #taulu{width:9rem;height:16rem;display:flex;flex-direction:column;text-align:center}
-#otsikko{height:2rem;margin:.4rem .4rem 0;display:flex;align-items:center;justify-content:center;font-size:.6rem;line-height:1.2;color:#d9b86c;overflow:hidden}
-#virret{flex:1;display:flex;flex-direction:column;justify-content:center;padding:.3rem .4rem .6rem}
+#virret{flex:1;display:flex;flex-direction:column;justify-content:center;padding:.4rem .4rem}
 .rivi{display:flex;flex-direction:column;justify-content:center;border-top:.02rem solid #5c4d2c}
 .rivi:first-child{border-top:0}
 .luvut{display:flex;justify-content:center;align-items:baseline;white-space:nowrap;line-height:1.05;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum","tnum"}
 .nro{font-weight:bold}
 .sak{margin-left:.5rem}
+html.vaalea,.vaalea body{background:#fbf8ef;color:#17130b}
+.vaalea .rivi{border-color:#b9a77c}
+.vaalea .rivi:first-child{border-top:0}
 </style>
 </head>
 <body>
 <main id="taulu">
-  <div id="otsikko"></div>
   <div id="virret"></div>
 </main>
 <script>
-var VALI = 5000; // tarkistusväli (ms)
+var VALI = 15000; // tarkistusväli (ms)
 var versio = null, tiedot = null;
 
 function skaalaa() {
@@ -41,7 +42,7 @@ function el(luokka, teksti, koko) {
 // Pienentää tekstiä, kunnes se mahtuu leveyteen ja korkeuteen
 function sovita(e) {
   var k = parseFloat(e.style.fontSize) || 0.6;
-  while ((e.scrollWidth > e.clientWidth + 1 || (e.id === "otsikko" && e.scrollHeight > e.clientHeight + 1)) && k > 0.15) {
+  while (e.scrollWidth > e.clientWidth + 1 && k > 0.15) {
     k -= 0.03;
     e.style.fontSize = k + "rem";
   }
@@ -49,13 +50,11 @@ function sovita(e) {
 
 function piirra() {
   if (!tiedot) return;
-  var o = document.getElementById("otsikko");
   var v = document.getElementById("virret");
-  o.style.fontSize = "0.6rem";
-  o.textContent = tiedot.otsikko || "";
+  document.documentElement.className = tiedot.teema === "vaalea" ? "vaalea" : "";
   v.textContent = "";
   var rivit = tiedot.virret || [];
-  var h = Math.min(2.5, 12.4 / Math.max(rivit.length, 1)); // rivin korkeus
+  var h = Math.min(2.6, 15.2 / Math.max(rivit.length, 1)); // rivin korkeus
   rivit.forEach(function (r) {
     var rivi = el("rivi");
     rivi.style.height = h + "rem";
@@ -75,7 +74,6 @@ function piirra() {
     v.appendChild(rivi);
     sovita(luvut);
   });
-  sovita(o);
 }
 
 // Ruutu piirretään uudelleen vain, kun versio on muuttunut
