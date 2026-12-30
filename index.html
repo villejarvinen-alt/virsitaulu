@@ -28,12 +28,9 @@ var VALI = 15000; // tarkistusväli (ms)
 var versio = null, tiedot = null;
 
 function skaalaa() {
-  // Vaakakuva (näyttö asennettu pystyyn): käännetään 90° myötäpäivään
-  var vaaka = innerWidth > innerHeight;
-  var lev = vaaka ? innerHeight : innerWidth;
-  var kork = vaaka ? innerWidth : innerHeight;
-  document.documentElement.style.fontSize = Math.min(lev / 9, kork / 16) + "px";
-  document.getElementById("taulu").style.transform = vaaka ? "rotate(90deg)" : "";
+  // Sisältö käännetään aina 90° myötäpäivään: taulun korkeus sovitetaan ruudun leveyteen
+  document.documentElement.style.fontSize = Math.min(innerHeight / 9, innerWidth / 16) + "px";
+  document.getElementById("taulu").style.transform = "rotate(90deg)";
 }
 
 function el(luokka, teksti, koko) {
