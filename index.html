@@ -7,7 +7,7 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f7f1e1;cursor:none}
 body{display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif}
-#taulu{width:9rem;height:16rem;display:flex;flex-direction:column;text-align:center}
+#taulu{flex:none;width:9rem;height:16rem;display:flex;flex-direction:column;text-align:center}
 #virret{flex:1;display:flex;flex-direction:column;justify-content:center;padding:.4rem .4rem}
 .rivi{display:flex;flex-direction:column;justify-content:center;border-top:.02rem solid #5c4d2c}
 .rivi:first-child{border-top:0}
@@ -28,7 +28,12 @@ var VALI = 15000; // tarkistusväli (ms)
 var versio = null, tiedot = null;
 
 function skaalaa() {
-  document.documentElement.style.fontSize = Math.min(innerWidth / 9, innerHeight / 16) + "px";
+  // Vaakakuva (näyttö asennettu pystyyn): käännetään 90° myötäpäivään
+  var vaaka = innerWidth > innerHeight;
+  var lev = vaaka ? innerHeight : innerWidth;
+  var kork = vaaka ? innerWidth : innerHeight;
+  document.documentElement.style.fontSize = Math.min(lev / 9, kork / 16) + "px";
+  document.getElementById("taulu").style.transform = vaaka ? "rotate(90deg)" : "";
 }
 
 function el(luokka, teksti, koko) {
